@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مسابقة TUCTF: أنواع التحديات وكيف تُحل</title>
+<style>
+  :root { --fg:#1d2330; --muted:#5b6475; --bg:#fbfbf8; --card:#ffffff; --line:#e3e1d8; --accent:#0b6e4f; --code:#14181f; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); line-height:2;
+         font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,"Geeza Pro","Arial",sans-serif; font-size:19px; }
+  main { max-width:780px; margin:0 auto; padding:32px 20px 80px; }
+  h1 { font-size:2rem; line-height:1.5; margin:0 0 8px; }
+  h2 { font-size:1.45rem; margin:2.6rem 0 .6rem; padding-top:.6rem; border-top:2px solid var(--line); line-height:1.6; }
+  h3 { font-size:1.15rem; margin:1.8rem 0 .3rem; color:var(--accent); line-height:1.6; }
+  p, li { margin:.5rem 0; }
+  .meta { color:var(--muted); font-size:.9rem; }
+  nav { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 22px; margin:22px 0; }
+  nav ol { margin:6px 0; padding-inline-start:22px; }
+  a { color:var(--accent); }
+  code { font-family:ui-monospace,Menlo,Consolas,monospace; background:#eeece4; padding:1px 6px; border-radius:5px; font-size:.85em; direction:ltr; unicode-bidi:isolate; }
+  pre { direction:ltr; text-align:left; background:var(--code); color:#e8ecf2; padding:14px 16px; border-radius:10px;
+        overflow-x:auto; font-size:.8rem; line-height:1.6; margin:12px 0; }
+  pre code { background:none; padding:0; color:inherit; font-size:inherit; }
+  table { width:100%; border-collapse:collapse; background:var(--card); margin:14px 0; font-size:.92rem; line-height:1.8; }
+  th, td { border:1px solid var(--line); padding:8px 10px; text-align:right; vertical-align:top; }
+  th { background:#f1efe6; }
+  .note { background:#fff8e6; border:1px solid #ecd9a2; border-radius:10px; padding:10px 16px; margin:18px 0; }
+  .warn { background:#fdeeee; border:1px solid #e9b5b5; border-radius:10px; padding:10px 16px; margin:18px 0; }
+  footer { margin-top:3rem; color:var(--muted); font-size:.85rem; border-top:1px solid var(--line); padding-top:14px; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>مسابقة TUCTF: أنواع التحديات وكيف تُحل</h1>
+<p class="meta">بقلم zeroxjacks. المراجع في آخر المقال. كل ما في المقال عن نسخ سابقة من المسابقة وعن تحديات تدريبية كتبتها بنفسي.</p>
+
+<nav>
+  <strong>المحتويات</strong>
+  <ol>
+    <li><a href="#what">ما هي TUCTF</a></li>
+    <li><a href="#format">كيف تعمل مسابقات Jeopardy</a></li>
+    <li><a href="#cats">فئات التحديات</a></li>
+    <li><a href="#real">تحديات حقيقية من نسخة 2023 وحلولها</a></li>
+    <li><a href="#local">التحديات المحلية في هذا المستودع</a></li>
+    <li><a href="#tips">طريقة عمل تنفعك في أي مسابقة</a></li>
+    <li><a href="#sources">المصادر</a></li>
+  </ol>
+</nav>
+
+<h2 id="what">ما هي TUCTF</h2>
+<p>TUCTF مسابقة أمن معلومات على الإنترنت ينظمها نادي CTF في جامعة تولسا (University of Tulsa) في ولاية أوكلاهوما الأمريكية. وهي من نوع Jeopardy: تحلّ تحديات منفصلة، وكل تحدٍّ يخفي نصاً يسمى العَلَم (flag)، وتأخذ نقاطاً عن كل علم صحيح. الفريق يضم حتى خمسة أشخاص، ويمكنك اللعب منفرداً. شكل العَلَم المعتاد <code>TUCTF{...}</code>.</p>
+<p>المسابقة تُقام كل سنة في بداية ديسمبر وتستمر 48 ساعة. نسخة 2023 مثلاً بدأت في 1 ديسمبر وشارك فيها 763 فريقاً حسب صفحتها على CTFtime، ووُصفت بأنها مسابقة تمهيدية للفرق التي تريد بناء خبرتها. الفئات المعلنة في صفحة نسخة 2026: التشفير (Cryptography)، التحليل الجنائي الرقمي (Forensics)، متنوعة (Miscellaneous)، البرمجة (Programming)، الاستغلال الثنائي (Pwn)، الهندسة العكسية (Reverse Engineering)، والويب (Web).</p>
+<div class="warn">
+  <strong>تنبيه عن النسخة الحالية.</strong> نسخة 2026 مجدولة من 4 إلى 6 ديسمبر. قواعد المسابقة تقول إن الحلول والتلميحات تبقى خاصة حتى تنتهي. لذلك هذا المقال لا يتناول تحديات 2026 إطلاقاً، ولا أي تحدٍّ قيد التشغيل. نسخة 2023 هي مصدر الأمثلة الحقيقية هنا، لأنها منتهية ومنشورة حلولها في أماكن عامة.
+</div>
+
+<h2 id="format">كيف تعمل مسابقات Jeopardy</h2>
+<ul>
+  <li>تسجّل فريقك على منصة CTFd الخاصة بالمسابقة.</li>
+  <li>تفتح لوحة التحديات مرتبة حسب الفئة، وكل تحدٍّ له وصف ونقاط وأحياناً ملفات للتحميل أو عنوان خادم تتصل به.</li>
+  <li>تحلّ، فتجد العَلَم، فتدخله في المنصة.</li>
+  <li>التحديات الأصعب تعطي نقاطاً أكثر. وعادة تقلّ نقاط التحدي كلما حلّه فرق أكثر.</li>
+</ul>
+<p>هناك نوعان من التحديات من حيث طريقة التسليم. النوع الأول ملفات تحللها على جهازك (تشفير، تحليل جنائي، هندسة عكسية). النوع الثاني خدمة تعمل على خادم المنظمين وتتصل بها عبر <code>nc</code> أو المتصفح (ويب، pwn، بعض المتنوع). النوع الثاني لا يمكن تشغيله بعد انتهاء المسابقة لأن خوادمها تُغلق. لهذا السبب أعدتُ في هذا المستودع كتابة تحديات مماثلة تعمل على جهازك بلا إنترنت، وسأشرح تشغيلها في قسم لاحق.</p>
+
+<h2 id="cats">فئات التحديات</h2>
+<table>
+  <tr><th>الفئة</th><th>ما الذي ستواجهه</th><th>أدوات تبدأ بها</th></tr>
+  <tr><td>Crypto</td><td>تشفير ضعيف أو مستخدم بشكل خاطئ: XOR بمفتاح متكرر، شيفرات الإبدال، ECB، أخطاء في RSA. المطلوب فهم الخلل لا كسر الخوارزمية.</td><td>Python، CyberChef، مكتبة pycryptodome</td></tr>
+  <tr><td>Forensics</td><td>ملف أو صورة قرص أو التقاط شبكة أو مستودع git فيه شيء مخفي: ترويسة تالفة، بيانات بعد نهاية الملف، أشياء محذوفة.</td><td>file، strings، xxd، binwalk، Wireshark، git</td></tr>
+  <tr><td>Reverse</td><td>برنامج تنفيذي أو سكربت تقرأه لتعرف ما الذي يقبله. تفهم المنطق ثم تعكسه.</td><td>Ghidra، gdb، objdump، مصحح Python</td></tr>
+  <tr><td>Pwn</td><td>برنامج ثنائي فيه ثغرة ذاكرة، وتستغلها على الخادم. أبسطها فيضان المخزن (buffer overflow) الذي يعدّل متغيراً قريباً.</td><td>pwntools، gdb، checksec</td></tr>
+  <tr><td>Web</td><td>موقع فيه خلل: حقن، مصادقة ضعيفة، واجهة برمجية مفتوحة أكثر مما يجب.</td><td>المتصفح وأدواته، curl، Burp Suite</td></tr>
+  <tr><td>Programming</td><td>مسألة تحتاج سكربتاً: خوارزمية رسوم بيانية، تحليل بيانات، أو اتصال آلي بخادم يسألك أسئلة متتابعة.</td><td>Python، مكتبة networkx</td></tr>
+  <tr><td>Misc</td><td>كل ما لا يدخل في غيرها: ألغاز، OSINT، قفل بأرقام، ترميزات غريبة.</td><td>حسب التحدي</td></tr>
+</table>
+
+<h2 id="real">تحديات حقيقية من نسخة 2023 وحلولها</h2>
+<p>الشروحات التالية ملخصة من كتابات حلول (writeups) نشرها لاعبون بعد المسابقة. ذكرتُ صاحب كل مصدر في آخر المقال. لم أنقل الأعلام الحقيقية، فالفكرة هي طريقة الحل. ولم أختبر شيئاً من هذه الحلول على خوادم المسابقة، فهي مغلقة أصلاً.</p>
+
+<h3>Hidden Value (Pwn): فيضان مخزن يغيّر متغيراً</h3>
+<p>البرنامج يقرأ مدخلاً في مخزن صغير، ثم يقارن متغيراً مجاوراً له في الذاكرة بالقيمة <code>0xdeadbeef</code>. إن تطابقا طبع العلم. المتغير لا يُعدَّل في الكود، لكن المخزن لا يتحقق من طول المدخل، فإذا أرسلت بيانات أطول من المخزن تجاوزته وكتبت فوق المتغير.</p>
+<p>الحل: 44 حرفاً تملأ المخزن، ثم القيمة <code>0xdeadbeef</code> بأربعة بايتات بترتيب little-endian. الكاتب في المصدر استخدم pwntools، ويمكن أيضاً إرسالها بأمر واحد عبر <code>nc</code>. الدرس: افتح البرنامج في Ghidra، ابحث عن الشرط الذي يطبع العلم، ثم اسأل: أي متغير في الشرط وأين يقع بالنسبة لمدخلي؟</p>
+
+<h3>Secret Agent (Misc): أقصر طريق في رسم بياني موجَّه</h3>
+<p>يعطيك التحدي وصفاً لتسع عشرة مدينة. كل سطر يقول من أين يمكنك الذهاب وإلى أين وبأي مسافة، والطرق باتجاه واحد. المطلوب أقصر مسافة بين مدينتين. هذه خوارزمية Dijkstra الكلاسيكية. اللاعب في المصدر بنى الرسم في Python بمكتبة <code>networkx</code> وطلب <code>shortest_path</code> مع الوزن. المرحلة التالية من التحدي كانت نص برايل يُحوَّل إلى حروف ثم يُعكس ترتيبه ليصير مفتاحاً للمرحلة الثالثة.</p>
+<p>الدرس: عندما ترى بيانات مدن ومسافات، فكّر في رسم بياني قبل أي شيء آخر. وفي هذا المستودع نسخة محلية من الفكرة نفسها (<code>misc/secret_agent</code>).</p>
+
+<h3>Silly Registry (Web): خادم حاويات مفتوح</h3>
+<p>أُعطي اللاعبون عنوان خادم يستقبل طلبات HTTP، وأول طلب أعاد خطأ يقول إن الطلب يحتاج تفويضاً. إضافة ترويسة <code>Authorization</code> بقيمة بسيطة من نوع Bearer كانت كافية لقبول الطلب. الخادم هو سجل حاويات (container registry) بواجهته القياسية. من هنا تتسلسل الأوامر: <code>/v2/_catalog</code> لسرد المستودعات، ثم <code>tags/list</code>، ثم <code>manifests/latest</code> الذي يعطي قائمة الطبقات (blobs)، ثم تنزّل كل طبقة وتفكّها بـ <code>tar</code>. في إحداها ملف <code>flag.txt</code>.</p>
+<p>الدرس: واجهة قياسية معروفة تعني وثائق عامة. اقرأ المواصفة بدل التخمين، وابحث في كل طبقة من الحاوية.</p>
+
+<h3>Toes Out (Misc): دارة منطقية على الخادم</h3>
+<p>الخادم يطلب مدخلين طول كل منهما 32 حرفاً باسم J وCLK، ويعيد ثلاثة تيارات من البتات: J وCLK وQ. الأسماء تدل على قلاب JK (JK flip-flop). المدخل K يأتي من الخادم وهو العلم نفسه بترتيب البتات. إذا ثبّتّ J على 1 وأرسلت نبضة ساعة واحدة عند موضع معين، يصير الخرج Q مساوياً لعكس K عند ذلك الموضع، ويبقى محفوظاً بعدها. كرّر لكل موضع من الـ 256 موضعاً واجمع البتات.</p>
+<p>الدرس: عندما يكون النظام مجرد دارة معروفة، اكتب نموذجها على الورق وانظر ما الذي تتحكم به أنت وما الذي يتسرب إليك.</p>
+
+<h3>State of the Git (Forensics): ما حُذف لم يختفِ</h3>
+<p>أرشيف فيه مجلد <code>.git</code> ومئات الإيداعات (commits). كاتب الحل في المصدر اكتشف أنه رفع فرع <code>main</code> فقط إلى GitHub فلم يجد شيئاً، لأن العلم لم يكن في ذلك الفرع. الطريقة الصحيحة: افحص كل الفروع بـ <code>git branch -a</code> وابحث في كل التاريخ بـ <code>git log --all -p</code>. أي شيء أُضيف يوماً في إيداع يبقى في التاريخ حتى لو حُذف بعده.</p>
+
+<h3>What Are You Doing In My Swamp? (Forensics): ملف بطبقات</h3>
+<p>الملف المُعطى لا يُفتح كصورة لأن بايتات التعريف في أوله (magic number) محذوفة. عند إعادتها تظهر صورة JPG، وفي المصدر خرج منها نص مخفي بأداة steghide بكلمة المرور <code>layers</code>. النص الناتج مشفّر بشيفرة Atbash، وتفكيكها يعطي العلم. وصف التحدي نفسه يقول إن له طبقات، وهذا تلميح بأن تتوقع أكثر من خطوة. النسخة المحلية في هذا المستودع تتبع الفكرة نفسها بلا حاجة لأداة خارجية.</p>
+
+<h3>Table Encryption (Crypto): نص معروف الجزء الأول</h3>
+<p>الملف مشفّر باسم <code>table_encryption.xml.enc</code>. الاسم وحده يقول إن المحتوى XML، وكل XML يبدأ بسطر معروف <code>&lt;?xml version=...</code>. إذا كان التشفير XOR بمفتاح، فإن XOR بين النص المشفّر والنص المعروف يكشف المفتاح مباشرة. قال كاتب الحل في المصدر إنه فعل ذلك وحصل على المفتاح الأصلي.</p>
+
+<h2 id="local">التحديات المحلية في هذا المستودع</h2>
+<p>كل التحديات في مجلد <code>challenges/</code> كتبتُها من الصفر على غرار الفئات أعلاه، وأعلامها من اختياري. لم أنسخ ملفات من TUCTF. شروطها: Python 3 فقط، وتعمل بلا إنترنت. الخوادم تستمع على <code>127.0.0.1</code> فلا تُرى من خارج جهازك. اللغة الإضافية الوحيدة اختيارية: <code>gcc</code> لتحدي Pwn بنسخة C، و<code>git</code> لإنشاء تحدي الـ git (الملف المضغوط جاهز).</p>
+<p>الفكرة أن تحاول الحل بنفسك قبل أن تفتح مجلد <code>solution/</code> داخل كل تحدٍّ. لتتأكد أن كل شيء يعمل على جهازك:</p>
+<pre><code>git clone https://github.com/hvvvvvvvvvk/Tuctf.git
+cd Tuctf
+python3 selftest.py</code></pre>
+<p>السكربت يشغّل كل حل مرجعي على تحديه ويطبع PASS أو FAIL لكل واحد.</p>
+
+<table>
+  <tr><th>المجلد</th><th>الفئة</th><th>التشغيل</th><th>الفكرة</th></tr>
+  <tr><td><code>web/aspiring_calculator</code></td><td>Web</td><td><code>python3 server.py</code> ثم افتح <code>http://127.0.0.1:8001</code></td><td>حاسبة تنفّذ المدخل بدالة eval</td></tr>
+  <tr><td><code>pwn/hidden_value</code></td><td>Pwn</td><td><code>gcc -w -fno-stack-protector -o hidden_value hidden_value.c</code> ثم <code>./hidden_value</code>. بلا gcc: <code>python3 hidden_value_sim.py</code></td><td>فيضان مخزن يعدّل متغيراً</td></tr>
+  <tr><td><code>rev/try_debug_me</code></td><td>Reverse</td><td><code>python3 try_debug_me.py</code></td><td>تحقق من العلم عبر حالة تراكمية</td></tr>
+  <tr><td><code>crypto/table_encryption</code></td><td>Crypto</td><td>الملف <code>table_encryption.xml.enc</code> جاهز</td><td>XOR ومقطع نص معروف</td></tr>
+  <tr><td><code>forensics/swamp_layers</code></td><td>Forensics</td><td>الملف <code>swamp</code> جاهز</td><td>ترويسة محذوفة وبيانات بعد نهاية الصورة وشيفرة Atbash</td></tr>
+  <tr><td><code>forensics/state_of_the_git</code></td><td>Forensics</td><td>فك <code>state_of_the_git.tar.gz</code></td><td>علم في فرع جانبي</td></tr>
+  <tr><td><code>misc/secret_agent</code></td><td>Misc / Programming</td><td><code>python3 check.py مسارك</code></td><td>أقصر طريق في رسم موجَّه</td></tr>
+  <tr><td><code>misc/combination_lock</code></td><td>Misc / Programming</td><td><code>python3 server.py</code> ثم <code>nc 127.0.0.1 8002</code></td><td>قفل بأربع عجلات يخبرك كم عجلة صحيحة</td></tr>
+</table>
+
+<h3>شرح الحل: الحاسبة (Web)</h3>
+<p>صفحة بسيطة فيها حقل لعملية حسابية. اكتب <code>2+2</code> فتحصل على 4. هذا يعني أن الخادم يحسب النص بنفسه. افتح <code>server.py</code> لترى: الدالة <code>calc</code> تستدعي <code>eval</code> على مدخلك مباشرة. ملف العلم اسمه <code>flag.txt</code> بجانب الخادم، لكن المبرمج منع كلمة <code>flag</code> في المدخل. هذا المنع ضعيف: يكفي أن تبني الاسم من قطعتين.</p>
+<pre><code>open('fl'+'ag.txt').read()</code></pre>
+<p>الدرس: القوائم السوداء لا تحمي من <code>eval</code>. الحل الصحيح هو ألا ينفّذ الخادم مدخل المستخدم أصلاً.</p>
+
+<h3>شرح الحل: Hidden Value (Pwn)</h3>
+<p>في <code>hidden_value.c</code> المخزن 44 بايتاً وبعده مباشرة المتغير <code>check</code> داخل البنية نفسها. الدالة <code>read</code> تقرأ حتى 48 بايتاً، أي تكفي لتعبئة المخزن وكتابة المتغير. المطلوب أن يساوي <code>check</code> القيمة <code>0xdeadbeef</code>. المعالجات الشائعة (x86 و x86-64) تخزّن الأعداد بترتيب little-endian، فالبايتات تُرسل معكوسة:</p>
+<pre><code>python3 -c "import sys; sys.stdout.buffer.write(b'A'*44 + (0xdeadbeef).to_bytes(4,'little'))" | ./hidden_value</code></pre>
+
+<h3>شرح الحل: try_debug_me (Reverse)</h3>
+<p>البرنامج لا يقول ما العلم، بل يتحقق من الحروف واحداً واحداً. في الدالة <code>check</code> قيمة <code>acc</code> تبدأ عند <code>0x5a</code> وتتغير بعد كل حرف بإضافة الحرف نفسه. كل حرف يُحوَّل بـ XOR مع <code>acc</code> ثم تُضاف إليه <code>3*i</code> ويُقارن بالجدول <code>T</code>. لأن <code>acc</code> تعتمد على الحروف السابقة فقط، يمكنك عكس العملية حرفاً بحرف من اليسار:</p>
+<pre><code>acc = 0x5a; out = ""
+for i, t in enumerate(T):
+    ch = ((t - 3*i) &amp; 0xff) ^ acc
+    out += chr(ch)
+    acc = (acc + ch) &amp; 0xff
+print(out)</code></pre>
+<p>طريقة ثانية: أضف <code>print(acc)</code> داخل الحلقة وجرّب مدخلات مختلفة لترى كيف تتصرف القيم. هذه هي فكرة التتبع (tracing) في الهندسة العكسية.</p>
+
+<h3>شرح الحل: table_encryption (Crypto)</h3>
+<p>ملف <code>.xml.enc</code> مشفّر بمفتاح قصير يتكرر (XOR). كل ملف XML يبدأ بـ <code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;</code>. عملية XOR بين أول بايتات الملف المشفّر وهذا النص تعطي المفتاح مكرراً. اقطع المفتاح عند أول تكرار، ثم فك الملف كله:</p>
+<pre><code>known = b'&lt;?xml version="1.0" encoding="UTF-8"?&gt;'
+stream = bytes(c ^ k for c, k in zip(ct, known))
+# المفتاح هو أقصر مقطع يتكرر في stream</code></pre>
+
+<h3>شرح الحل: swamp_layers (Forensics)</h3>
+<ol>
+  <li>نفّذ <code>file swamp</code>. تظهر كلمة <code>data</code> فقط، أي أن الأداة لا تعرف النوع.</li>
+  <li>افتح الملف بـ <code>xxd swamp | head</code>. ستجد <code>IHDR</code> مبكراً، وهي أول قطعة في ملفات PNG. إذن هذا PNG ينقصه التوقيع.</li>
+  <li>التوقيع ثمانية بايتات: <code>89 50 4E 47 0D 0A 1A 0A</code>. ألصقها في أول الملف فيفتح كصورة.</li>
+  <li>الصورة لا تحوي شيئاً ظاهراً. لكن <code>strings</code> يُظهر سطراً بعد قطعة <code>IEND</code> (نهاية الصورة)، وهي بيانات زائدة لا يقرؤها عارض الصور.</li>
+  <li>النص مشفّر بـ Atbash: كل حرف يُستبدل بنظيره من آخر الأبجدية (A مع Z وB مع Y). طبّقه فتظهر صيغة العلم.</li>
+</ol>
+
+<h3>شرح الحل: state_of_the_git (Forensics)</h3>
+<pre><code>tar xzf state_of_the_git.tar.gz &amp;&amp; cd infra
+git branch -a
+git log --all --oneline
+git log --all -p | grep 'TUCTF{'</code></pre>
+<p>الفرع <code>main</code> نظيف. الفرع الجانبي <code>hotfix-creds</code> فيه إيداع أضاف ملف أسرار ثم إيداع آخر حذفه. الحذف لا يمسح التاريخ.</p>
+
+<h3>شرح الحل: secret_agent (Programming)</h3>
+<p>في <code>graph.txt</code> كل سطر بالشكل <code>مدينة:وجهات:مسافات</code>. اقرأه إلى قاموس، ثم نفّذ Dijkstra من أول مدينة إلى <code>Sablen</code> بطابور أولوية (<code>heapq</code>). مرّر المسار الناتج، مدناً مفصولة بفواصل، إلى <code>check.py</code> فيطبع العلم إذا كان هو الأقصر فعلاً. لن تنفعك المحاولة العشوائية، لأن العلم مشفّر بمفتاح مشتق من المسار الصحيح نفسه.</p>
+
+<h3>شرح الحل: combination_lock (Programming)</h3>
+<p>قفل بأربع عجلات، لكل واحدة عشرة أرقام، أي 10000 احتمال. التجريب الأعمى يتطلب آلاف المحاولات. لكن الخادم يقول بعد كل محاولة كم عجلة في موضعها الصحيح، وهذه معلومة تسرّبها الخدمة. جرّب عجلة واحدة في كل مرة: غيّر رقمها، فإذا زاد عدد العجلات الصحيحة فهذا هو الرقم. أربعون محاولة على الأكثر بدل عشرة آلاف. في نسخة TUCTF الحقيقية Bludgeon the Booty كانت الفكرة قفلاً بأربع عجلات أيضاً، وذكر كاتب الحل أنه أعاد الاتصال مراراً بسبب انقطاعات الخادم.</p>
+<pre><code>nc 127.0.0.1 8002
+set 0 0 0 0
+open</code></pre>
+
+<h2 id="tips">طريقة عمل تنفعك في أي مسابقة</h2>
+<ul>
+  <li>ابدأ بالأسهل. أخذ نقاط التحديات السريعة أولاً يعطيك زخماً.</li>
+  <li>اقرأ وصف التحدي مرتين. كثير من الأوصاف فيها تلميح: كلمة "layers" تعني خطوات متعددة، واسم الملف يدل على صيغته.</li>
+  <li>قبل أي أداة ثقيلة: <code>file</code> و<code>strings</code> و<code>xxd</code>. دقيقة واحدة بها توفّر ساعة.</li>
+  <li>دوّن ما جرّبته. تتكرر نفس المحاولات حين لا تكتبها.</li>
+  <li>اكتب الحل بسكربت حتى لو أمكنك يدوياً، فالسكربت يُعاد تشغيله إذا أخطأت في خطوة.</li>
+  <li>لا تختبر أي شيء على خوادم لم تُدعَ إلى اختبارها. حين تنتهي المسابقة تنتهي معها خوادمها، وهذا سبب وجود التحديات المحلية هنا.</li>
+  <li>اقرأ قواعد المسابقة، ومنها سياسة استخدام الذكاء الاصطناعي. TUCTF 2026 تسمح به كمساعد، ولا تسمح بوكيل يحل ويرسل الأعلام بنفسه.</li>
+  <li>انشر حلولك بعد نهاية المسابقة فقط.</li>
+</ul>
+
+<h2 id="sources">المصادر</h2>
+<p>كلها عامة وقُرئت في ديسمبر 2026.</p>
+<ul>
+  <li>الصفحة الرسمية للمسابقة والأسئلة الشائعة: <a href="https://tuctf.com/">tuctf.com</a> و<a href="https://tuctf.com/faq/">tuctf.com/faq</a></li>
+  <li>نسخة 2023 على CTFtime: <a href="https://ctftime.org/event/2173/">ctftime.org/event/2173</a></li>
+  <li>قائمة تحديات 2023: <a href="https://ctf42.online/ctfs/tu/2023/">ctf42.online/ctfs/tu/2023</a></li>
+  <li>حلول Secret Agent وSilly Registry وToes Out: <a href="https://meashiri.github.io/ctf-writeups/posts/202312-tuctf/">meashiri.github.io</a></li>
+  <li>حلول Swamp وState of the Git وTable Encryption: <a href="https://kashiwaba-yuki.com/ctf-tuctf-2023-en/">kashiwaba-yuki.com</a></li>
+  <li>حل Hidden Value: <a href="https://kraken-s-hacker-blog.gitbook.io/kraken-s-hacker-blog/ctfs/tuctf-2023">Kraken's Hacker Blog</a></li>
+  <li>حل Bludgeon the Booty: <a href="https://kendlbat.dev/blog/2023-12-tuctf/">kendlbat.dev</a></li>
+  <li>مستودعات المنظمة على GitHub (حلول 2015 و2016 وأدوات): <a href="https://github.com/TUCTF">github.com/TUCTF</a></li>
+</ul>
+
+<footer>zeroxjacks. التحديات التدريبية في هذا المستودع مكتوبة أصلياً، وليست نسخاً من ملفات TUCTF.</footer>
+</main>
+</body>
+</html>
