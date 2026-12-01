@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hidden Value: شرح الثغرة خطوة بخطوة</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+<div class="top"><span>شرح التحديات المحلية (1 من 8)</span><a href="index.html">الرئيسية</a></div>
+<div class="hero">
+<div class="tags"><span class="tag">Pwn</span><span class="tag g">مبتدئ</span></div>
+<h1>Hidden Value</h1>
+<p>برنامج C يسأل عن «قيمة مخفية». لا توجد قيمة مخفية تُخمَّن. الثغرة أن البرنامج يقبل بيانات أكبر من المساحة المحجوزة لها.</p>
+</div>
+<p class="meta" style="color:var(--muted);font-size:.9rem">مجلد التحدي: <code>challenges/pwn/hidden_value</code>. جرّب أن تحلّه بنفسك أولاً، ثم عد لهذه الصفحة.</p>
+
+<h2>الفكرة في جملة</h2>
+<div class="box idea"><b class="t">ببساطة</b>تخيّل دفتراً فيه خانة اسم تتّسع لـ 44 حرفاً، وبعدها مباشرة خانة «كلمة المرور». لو كتبتَ اسماً طوله 48 حرفاً فإن الأحرف الأربعة الزائدة لا تختفي، بل تُكتب فوق الخانة التالية. هذه هي ثغرة <b>فيضان المخزن (Buffer Overflow)</b>.</div>
+
+<h2>الكود الضعيف</h2>
+<pre><code>struct { char buf[44]; unsigned int check; } s = {{0}, 0};
+read(0, s.buf, sizeof(s));        // يقرأ حتى 48 بايت
+if (s.check == 0xdeadbeef) { ... يطبع العلم ... }</code></pre>
+<p>المتغير <code>buf</code> يتّسع لـ <b>44</b> بايت، لكن <code>sizeof(s)</code> هو حجم البنية كلها: <b>48</b> بايت (44 + 4 للمتغير <code>check</code>). فالبرنامج يسمح لك بكتابة 4 بايتات زائدة، وهذه البايتات تقع بالضبط على <code>check</code>.</p>
+
+<h2>كيف تبدو الذاكرة</h2>
+<div class="mem"><div class="a">buf: 44 بايت (A × 44)</div><div class="b">check: 4 بايت</div></div>
+<p>البنية في الذاكرة: المخزن أولاً ثم <code>check</code> ملاصق له. القيمة الأصلية لـ <code>check</code> صفر، والبرنامج يطلب منها أن تساوي <code>0xdeadbeef</code>، ولا يوجد كود يغيّرها. إذن الطريقة الوحيدة هي أن نكتبها نحن عن طريق الفيضان.</p>
+
+<h2>خطوات الحل</h2>
+<ol class="steps">
+<li><b>اقرأ الكود</b> وابحث عن سطر يقرأ مدخلاً، ثم قارن الحجم المقروء بحجم المخزن. هنا 48 مقابل 44، وهذا هو الخلل.</li>
+<li><b>املأ المخزن:</b> 44 حرفاً أياً كانت، مثل <code>A</code> مكررة 44 مرة. هذه الحشوة (padding) لا قيمة لها، وظيفتها فقط أن تصل بك إلى بداية <code>check</code>.</li>
+<li><b>اكتب القيمة المطلوبة</b> في البايتات الأربعة التالية. هنا تنبيه مهم: المعالجات العادية تخزّن الأعداد بترتيب <b>little-endian</b>، أي البايت الأصغر أولاً. فالعدد <code>0xdeadbeef</code> يُكتب بايتات هكذا:</li>
+</ol>
+<table>
+<tr><th>العدد</th><th class="ltr">DE</th><th class="ltr">AD</th><th class="ltr">BE</th><th class="ltr">EF</th></tr>
+<tr><td>الترتيب الذي يُرسَل</td><td class="ltr">EF</td><td class="ltr">BE</td><td class="ltr">AD</td><td class="ltr">DE</td></tr>
+</table>
+<ol class="steps" style="counter-reset:s 3">
+<li><b>أرسل الكل في سطر واحد:</b> 44 حرفاً ثم البايتات الأربعة. المقارنة تنجح والبرنامج يطبع العلم.</li>
+</ol>
+<pre><code>python3 -c "import sys; sys.stdout.buffer.write(b'A'*44 + bytes.fromhex('efbeadde'))" | ./hidden_value</code></pre>
+<p>الحل المرجعي في <code>challenges/pwn/hidden_value/solution/solve.py</code> يفعل الشيء نفسه ببايثون.</p>
+
+<div class="box warn"><b class="t">خطأ شائع</b>كتابة <code>deadbeef</code> بالترتيب المباشر. ستظهر لك رسالة <code>Wrong. check = 0xefbeadde</code> وهي تخبرك بما وصل فعلاً. استفد من رسالة الخطأ: هي تثبت أنك وصلت إلى المتغير، وبقي أن تعكس الترتيب.</div>
+
+<h2>لماذا تحدث هذه الثغرة في الواقع</h2>
+<p>لغة C لا تفحص الحدود. من يكتب خارج المصفوفة لا يتلقى خطأ، بل يفسد ما بجوارها. في برامج حقيقية قد يكون الجار «عنوان العودة» من الدالة، وعندها يتحكم المهاجم في مسار تنفيذ البرنامج. تحدي اليوم هو أبسط صورة: تغيير متغير مجاور.</p>
+<div class="box fix"><b class="t">الإصلاح</b>اقرأ بقدر حجم المخزن فقط: <code>read(0, s.buf, sizeof(s.buf))</code>. أو استخدم دوال تحدّد الحجم، أو لغات تفحص الحدود. وفي الأنظمة الحديثة توجد حمايات (stack canary) تكشف التلاعب، وقد عطّلناها في التحدي بالخيار <code>-fno-stack-protector</code> ليبقى تعليمياً.</div>
+
+<div class="nav2"><a href="index.html"><small>الرئيسية</small>كل التحديات</a><a href="web.html" style="text-align:left"><small>التالي</small>Aspiring Calculator</a></div>
+<footer>مستودع Tuctf. تحديات تدريبية محلية كتبها zeroxjacks، تعمل بلا إنترنت. الأعلام والأكواد من تأليفنا وليست من ملفات المسابقة.</footer>
+</div>
+</body>
+</html>

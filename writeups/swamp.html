@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swamp Layers: شرح الثغرة خطوة بخطوة</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+<div class="top"><span>شرح التحديات المحلية (6 من 8)</span><a href="index.html">الرئيسية</a></div>
+<div class="hero">
+<div class="tags"><span class="tag">Forensics</span><span class="tag g">متوسط</span></div>
+<h1>Swamp Layers</h1>
+<p>ملف باسم <code>swamp</code> لا يُفتح كصورة. التلميح في الوصف: «للتحدي طبقات، مثل الغيلان»، فكل طبقة تكشف التي تحتها.</p>
+</div>
+<p class="meta" style="color:var(--muted);font-size:.9rem">مجلد التحدي: <code>challenges/forensics/swamp_layers</code>. جرّب أن تحلّه بنفسك أولاً، ثم عد لهذه الصفحة.</p>
+
+<h2>الفكرة في جملة</h2>
+<div class="box idea"><b class="t">ببساطة</b>نفتح الملف على ثلاث مراحل: نصلح رأسه فيصير صورة، ثم نجد نصاً ملصقاً بعد نهاية الصورة، ثم نفك تشفيره.</div>
+
+<h2>الطبقة الأولى: الرأس الناقص</h2>
+<p>كل نوع ملف يبدأ ببايتات ثابتة تسمى <b>magic number</b> أو التوقيع. الأمر <code>file</code> يعتمد عليها ليعرف نوع الملف:</p>
+<pre><code>$ file swamp
+swamp: data</code></pre>
+<p>كلمة <code>data</code> تعني أنه لم يتعرف على شيء. توقيع صور PNG هو 8 بايتات ثابتة:</p>
+<pre><code>89 50 4E 47 0D 0A 1A 0A      (الحروف: .PNG....)</code></pre>
+<p>إذا نظرتَ إلى بداية الملف بـ <code>xxd swamp | head</code> ستجد أن بدايته تبدو مثل مكونات صورة PNG (كلمة <code>IHDR</code> قريبة من البداية) لكن بدون هذا التوقيع. أي أن أحدهم حذف أول 8 بايتات.</p>
+<ol class="steps">
+<li><b>أعد التوقيع</b> إلى بداية الملف (بأي محرر ست عشري أو ببايثون):
+<pre><code>data = b"\x89PNG\r\n\x1a\n" + open("swamp","rb").read()
+open("swamp_fixed.png","wb").write(data)</code></pre></li>
+<li>افتح <code>swamp_fixed.png</code>. تظهر صورة تدرّج لونية بسيطة. لا علم عليها، فالرحلة مستمرة.</li>
+</ol>
+
+<h2>الطبقة الثانية: بيانات بعد نهاية الصورة</h2>
+<p>ملف PNG مبني من «قطع» (chunks)، وآخر قطعة اسمها <code>IEND</code>. برامج عرض الصور تتوقف عندها وتتجاهل أي شيء بعدها. لذلك يستخدم الناس هذا المكان لإخفاء بيانات.</p>
+<ol class="steps" style="counter-reset:s 2">
+<li>اطبع النصوص المقروءة داخل الملف: <code>strings swamp_fixed.png | tail</code>. في آخر الملف نص غريب يبدأ بـ <code>GFXGU</code>.</li>
+<li>أو بايثون: خذ كل ما بعد <code>IEND</code> وبعده 4 بايتات (CRC) من القطعة نفسها.</li>
+</ol>
+
+<h2>الطبقة الثالثة: شيفرة Atbash</h2>
+<p>النص <code>GFXGU{...}</code> يشبه شكل العلم <code>TUCTF{...}</code> لكن بحروف مختلفة. هذا نمط مألوف: <b>شيفرة الإبدال</b>. الاسم Atbash يعني قلب الأبجدية: A تصير Z، وB تصير Y، وهكذا.</p>
+<table>
+<tr><th>الحرف</th><th class="ltr">T</th><th class="ltr">U</th><th class="ltr">C</th><th class="ltr">T</th><th class="ltr">F</th></tr>
+<tr><td>بعد Atbash</td><td class="ltr">G</td><td class="ltr">F</td><td class="ltr">X</td><td class="ltr">G</td><td class="ltr">U</td></tr>
+</table>
+<p>لأن Atbash يعكس نفسه، فتطبيقه على <code>GFXGU</code> يعيد <code>TUCTF</code>. والأرقام والرموز <code>{ } _</code> لا تتغير. طبّق نفس القاعدة على باقي النص، فيظهر العلم.</p>
+<pre><code>python3 challenges/forensics/swamp_layers/solution/solve.py</code></pre>
+
+<div class="box warn"><b class="t">قاعدة عامة في الـ Forensics</b>إذا وجدت نصاً يشبه العلم لكن بحروف غير متوقعة (الطول والأقواس مضبوطة)، فهو غالباً شيفرة بسيطة: Atbash، أو ROT13، أو Base64. جرّبها قبل أي شيء معقد.</div>
+<div class="box fix"><b class="t">الأدوات التي ستستخدمها دائماً</b><code>file</code> لمعرفة النوع، <code>xxd</code> لقراءة البايتات، <code>strings</code> لاستخراج النص، <code>binwalk</code> للبحث عن ملفات مدمجة. وجدول التواقيع المعروفة موجود في ويكيبيديا باسم «List of file signatures».</div>
+
+<div class="nav2"><a href="git.html"><small>السابق</small>State of the Git</a><a href="agent.html" style="text-align:left"><small>التالي</small>Secret Agent</a></div>
+<footer>مستودع Tuctf. تحديات تدريبية محلية كتبها zeroxjacks، تعمل بلا إنترنت. الأعلام والأكواد من تأليفنا وليست من ملفات المسابقة.</footer>
+</div>
+</body>
+</html>

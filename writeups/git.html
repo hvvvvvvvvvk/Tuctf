@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>State of the Git: شرح الثغرة خطوة بخطوة</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+<div class="top"><span>شرح التحديات المحلية (5 من 8)</span><a href="index.html">الرئيسية</a></div>
+<div class="hero">
+<div class="tags"><span class="tag">Forensics</span><span class="tag g">مبتدئ</span></div>
+<h1>State of the Git</h1>
+<p>أرشيف لمستودع Git لنشر الخوادم، وفيه شيء لم يكن يجب أن يُودَع. نبحث في كل فروعه وتاريخه.</p>
+</div>
+<p class="meta" style="color:var(--muted);font-size:.9rem">مجلد التحدي: <code>challenges/forensics/state_of_the_git</code>. جرّب أن تحلّه بنفسك أولاً، ثم عد لهذه الصفحة.</p>
+
+<h2>الفكرة في جملة</h2>
+<div class="box idea"><b class="t">ببساطة</b>Git يشبه آلة تصوير تحفظ كل نسخة سابقة من المشروع. لو كتب أحدهم كلمة سر ثم حذفها في الإيداع (commit) التالي، فالنسخة التي فيها كلمة السر باقية في التاريخ ويمكن لأي أحد أن يعيدها.</div>
+
+<h2>ما الذي يحدث في الأرشيف</h2>
+<ul>
+<li>الفرع <code>main</code> فيه 25 إيداعاً عن إعدادات النشر، ولا شيء مريب فيها.</li>
+<li>يوجد فرع آخر اسمه <code>hotfix-creds</code>. أحدهم أضاف فيه ملفاً <code>token.env</code> يحتوي على مفتاح خدمة، ثم في الإيداع التالي <b>حذف الملف</b>.</li>
+<li>الحذف لم يمسح شيئاً من الماضي: إيداع «الإضافة» ما زال موجوداً.</li>
+</ul>
+
+<h2>خطوات الحل</h2>
+<ol class="steps">
+<li><b>فك الأرشيف:</b>
+<pre><code>tar xzf state_of_the_git.tar.gz
+cd infra</code></pre></li>
+<li><b>انظر في الفروع كلها، لا في الحالي فقط:</b>
+<pre><code>git branch -a</code></pre>
+تظهر <code>main</code> و<code>hotfix-creds</code>. الفرع الثاني اسمه مريب أصلاً.</li>
+<li><b>اقرأ تاريخ كل الفروع:</b>
+<pre><code>git log --all --oneline</code></pre>
+ستجد إيداعين غريبين: <code>temp: add service token</code> و<code>remove token</code>.</li>
+<li><b>اعرض ما تغيّر في كل إيداع</b> وابحث عن شكل العلم:
+<pre><code>git log --all -p | grep -o 'TUCTF{[^}]*}'</code></pre>
+الخيار <code>-p</code> يطبع الفروق، وهي تتضمن السطر المحذوف الذي فيه المفتاح.</li>
+<li>بديل يدوي: <code>git show &lt;رقم الإيداع&gt;</code> على إيداع الإضافة يعرض الملف.</li>
+</ol>
+
+<div class="box warn"><b class="t">خطأ شائع</b>الاكتفاء بـ <code>git log</code> بدون <code>--all</code>. هذا يعرض الفرع الحالي فقط، فتفوّتك الفروع الجانبية. والحل الذي يظن صاحبه أنه «أخفى» الفرع بعدم رفعه ينفع فقط بينه وبين الآخرين، أما من يملك النسخة كاملة فيراه.</div>
+<div class="box fix"><b class="t">الإصلاح الصحيح في الواقع</b>إذا أودعتَ سراً بالخطأ: (1) <b>غيّر السر فوراً</b> وافترض أنه تسرّب، (2) ثم نظّف التاريخ بأداة مثل <code>git filter-repo</code> إن لزم، (3) وأضف فحصاً قبل الإيداع يكتشف الأسرار. حذف الملف في إيداع جديد لا يصلح أي شيء.</div>
+
+<div class="nav2"><a href="crypto.html"><small>السابق</small>Table Encryption</a><a href="swamp.html" style="text-align:left"><small>التالي</small>Swamp Layers</a></div>
+<footer>مستودع Tuctf. تحديات تدريبية محلية كتبها zeroxjacks، تعمل بلا إنترنت. الأعلام والأكواد من تأليفنا وليست من ملفات المسابقة.</footer>
+</div>
+</body>
+</html>

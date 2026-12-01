@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Combination Lock: شرح الثغرة خطوة بخطوة</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+<div class="top"><span>شرح التحديات المحلية (8 من 8)</span><a href="index.html">الرئيسية</a></div>
+<div class="hero">
+<div class="tags"><span class="tag">Misc / Programming</span><span class="tag g">متوسط</span></div>
+<h1>Combination Lock</h1>
+<p>قفل بأربع عجلات (0 إلى 9) على خادم محلي. التخمين العشوائي يحتاج حتى 10000 محاولة، لكن في ردود القفل معلومة تسهّل الأمر كثيراً.</p>
+</div>
+<p class="meta" style="color:var(--muted);font-size:.9rem">مجلد التحدي: <code>challenges/misc/combination_lock</code>. جرّب أن تحلّه بنفسك أولاً، ثم عد لهذه الصفحة.</p>
+
+<h2>الفكرة في جملة</h2>
+<div class="box idea"><b class="t">ببساطة</b>عندما تخطئ، يقول القفل: <code>Stuck. 2 wheel(s) aligned.</code> أي أن عجلتين صحيحتين. هذه المعلومة الصغيرة تسمح لك بفحص كل عجلة <b>على حدة</b>، فلا تحتاج لتجربة كل التركيبات معاً.</div>
+
+<h2>الحساب الذي يغيّر كل شيء</h2>
+<table>
+<tr><th>الأسلوب</th><th>عدد المحاولات في أسوأ حال</th></tr>
+<tr><td>تجربة كل التركيبات</td><td class="ltr">10 × 10 × 10 × 10 = 10,000</td></tr>
+<tr><td>عجلة عجلة بمساعدة العدّاد</td><td class="ltr">4 × 10 = 40</td></tr>
+</table>
+
+<h2>خطوات الحل</h2>
+<ol class="steps">
+<li><b>اتصل بالخادم:</b> شغّل <code>python3 server.py</code> في نافذة، ثم في نافذة أخرى <code>nc 127.0.0.1 8002</code> أو اكتب عميلاً ببايثون. الأوامر: <code>set A B C D</code> و<code>open</code>.</li>
+<li><b>خطوة مهمة:</b> الرمز السري يتغير عند كل اتصال جديد. فالحل كله يجب أن يتم داخل <b>اتصال واحد</b>.</li>
+<li><b>اعرف نقطة البداية:</b> اضبط <code>set 0 0 0 0</code> ثم <code>open</code> واحفظ عدد العجلات الصحيحة (<code>base</code>).</li>
+<li><b>العجلة الأولى:</b> غيّر الرقم الأول فقط، من 0 إلى 9، وبعد كل تغيير أرسل <code>open</code>. إذا ارتفع العدّاد فوق <code>base</code> فهذا الرقم صحيح لهذه العجلة. وإذا لم يرتفع في أي رقم فالصفر كان صحيحاً من الأصل.</li>
+<li>ثبّت الرقم الصحيح وانتقل للعجلة الثانية، وهكذا. بعد العجلة الرابعة يقول القفل <code>Unlocked!</code> ويطبع العلم.</li>
+</ol>
+<pre><code>python3 server.py            # نافذة 1
+python3 solution/solve.py    # نافذة 2</code></pre>
+
+<div class="box warn"><b class="t">لماذا هذا مهم؟</b>هذا اسمه <b>قناة جانبية / تسريب معلومات (oracle)</b>. القفل «يجيب» عن أسئلة لم يكن يجب أن يجيب عنها. ليس هناك خطأ في الكود بمعنى الذاكرة، بل خطأ في التصميم: الرد عن عدد الأجزاء الصحيحة يعطي المهاجم إشارة تتبع.</div>
+<div class="box fix"><b class="t">أمثلة من الواقع</b>مقارنة كلمة المرور حرفاً حرفاً والخروج عند أول اختلاف تُسرّب من خلال زمن الرد كم حرفاً صحيحاً. والإصلاح: رد واحد دائماً («خطأ») بدون تفاصيل، ومقارنة بزمن ثابت، وحد لعدد المحاولات.</div>
+
+<div class="nav2"><a href="agent.html"><small>السابق</small>Secret Agent</a><a href="index.html" style="text-align:left"><small>انتهينا</small>كل التحديات</a></div>
+<footer>مستودع Tuctf. تحديات تدريبية محلية كتبها zeroxjacks، تعمل بلا إنترنت. الأعلام والأكواد من تأليفنا وليست من ملفات المسابقة.</footer>
+</div>
+</body>
+</html>

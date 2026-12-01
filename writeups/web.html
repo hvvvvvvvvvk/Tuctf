@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aspiring Calculator: شرح الثغرة خطوة بخطوة</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+<div class="top"><span>شرح التحديات المحلية (2 من 8)</span><a href="index.html">الرئيسية</a></div>
+<div class="hero">
+<div class="tags"><span class="tag">Web</span><span class="tag g">مبتدئ</span></div>
+<h1>Aspiring Calculator</h1>
+<p>حاسبة على الويب. الهدف قراءة ملف العلم من الخادم. الثغرة أن الحاسبة تمرّر مدخلك إلى دالة <code>eval</code> في بايثون.</p>
+</div>
+<p class="meta" style="color:var(--muted);font-size:.9rem">مجلد التحدي: <code>challenges/web/aspiring_calculator</code>. جرّب أن تحلّه بنفسك أولاً، ثم عد لهذه الصفحة.</p>
+
+<h2>الفكرة في جملة</h2>
+<div class="box idea"><b class="t">ببساطة</b>الحاسبة تحسب <code>2+2</code> لأنها تعطي النص إلى بايثون ليحسبه. لكن بايثون لا يحسب الأرقام فقط، بل ينفّذ <b>أي تعبير</b> بايثوني، ومنه فتح الملفات. فمن يتحكم في النص يتحكم في الخادم.</div>
+
+<h2>الكود الضعيف</h2>
+<pre><code>def calc(expr):
+    if "flag" in expr.lower():
+        return "nice try, that word is blocked"
+    return str(eval(expr, {"__builtins__": __builtins__}))</code></pre>
+<p>هنا خطآن متتاليان:</p>
+<ol>
+<li><code>eval</code> على مدخل المستخدم. هذا وحده ثغرة «حقن كود».</li>
+<li>حماية من نوع <b>القائمة السوداء</b>: تمنع كلمة <code>flag</code> فقط. هذا النوع من الحماية ضعيف دائماً لأن للمهاجم ألف طريقة لكتابة الشيء نفسه بدون الكلمة الممنوعة.</li>
+</ol>
+
+<h2>خطوات الحل</h2>
+<ol class="steps">
+<li><b>جرّب شيئاً بريئاً:</b> اكتب <code>2+2</code> فيظهر <code>4</code>. هذا يخبرك أن النص يُحسب بلغة برمجة.</li>
+<li><b>اختبر أنه بايثون فعلاً:</b> اكتب <code>len("abc")</code> فيظهر <code>3</code>. إذن الدوال تعمل، ومنها <code>open</code>.</li>
+<li><b>حاول قراءة الملف مباشرة:</b> <code>open('flag.txt').read()</code> فيرد الخادم: الكلمة ممنوعة. نعرف الآن شكل الحماية: بحث نصي عن <code>flag</code>.</li>
+<li><b>ابنِ الاسم من قطعتين</b> فلا تظهر الكلمة كاملة في مدخلك:</li>
+</ol>
+<pre><code>open('fl'+'ag.txt').read()</code></pre>
+<p>الفلتر ينظر إلى النص قبل التنفيذ، فلا يجد <code>flag</code> متصلة. وبعد أن تُجمع القطعتان وقت التنفيذ يصبح الاسم <code>flag.txt</code> ويُقرأ الملف ويظهر العلم في الصفحة.</p>
+
+<h3>طرق أخرى تنجح أيضاً</h3>
+<table>
+<tr><th>الطريقة</th><th class="ltr">المثال</th></tr>
+<tr><td>دمج نصوص</td><td class="ltr">open('fl'+'ag.txt').read()</td></tr>
+<tr><td>حروف بالأرقام</td><td class="ltr">open(chr(102)+'lag.txt').read()</td></tr>
+<tr><td>عكس نص</td><td class="ltr">open('txt.galf'[::-1]).read()</td></tr>
+</table>
+<p>كلها تثبت الفكرة: لا يمكنك إغلاق الباب بالمنع النصي.</p>
+
+<div class="box fix"><b class="t">الإصلاح</b>لا تستخدم <code>eval</code> على مدخل المستخدم أبداً. للحاسبة اقرأ التعبير بـ <code>ast.parse</code> وأجز عقد الجمع والطرح والضرب فقط (قائمة بيضاء)، أو استخدم مكتبة تحليل رياضي. القاعدة: اسمح بما تعرفه، لا تمنع ما تتوقعه.</div>
+<div class="box warn"><b class="t">تذكير</b>هذه حاسبة تدريبية تعمل على جهازك فقط (<code>127.0.0.1</code>). جرّب هذه الأفكار على تحديات مخصصة وعلى أنظمتك أنت، وليس على مواقع الآخرين.</div>
+
+<div class="nav2"><a href="pwn.html"><small>السابق</small>Hidden Value</a><a href="rev.html" style="text-align:left"><small>التالي</small>Try Debug Me</a></div>
+<footer>مستودع Tuctf. تحديات تدريبية محلية كتبها zeroxjacks، تعمل بلا إنترنت. الأعلام والأكواد من تأليفنا وليست من ملفات المسابقة.</footer>
+</div>
+</body>
+</html>

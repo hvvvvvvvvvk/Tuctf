@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Table Encryption: شرح الثغرة خطوة بخطوة</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+<div class="top"><span>شرح التحديات المحلية (4 من 8)</span><a href="index.html">الرئيسية</a></div>
+<div class="hero">
+<div class="tags"><span class="tag">Crypto</span><span class="tag g">متوسط</span></div>
+<h1>Table Encryption</h1>
+<p>ملف مشفّر <code>table_encryption.xml.enc</code> ولا نملك المفتاح. لكن اسم الملف يكشف نوعه، وهذا يكفي لاستخراج المفتاح.</p>
+</div>
+<p class="meta" style="color:var(--muted);font-size:.9rem">مجلد التحدي: <code>challenges/crypto/table_encryption</code>. جرّب أن تحلّه بنفسك أولاً، ثم عد لهذه الصفحة.</p>
+
+<h2>الفكرة في جملة</h2>
+<div class="box idea"><b class="t">ببساطة</b>التشفير هنا يخلط كل بايت من الملف مع بايت من مفتاح قصير يتكرر. وإذا عرفتَ <b>جزءاً من النص الأصلي</b> فإنك تستخرج الجزء المقابل من المفتاح، ومنه تفك كل الملف.</div>
+
+<h2>أولاً: ما هو XOR؟</h2>
+<table>
+<tr><th>A</th><th>B</th><th>A XOR B</th></tr>
+<tr><td class="ltr">0</td><td class="ltr">0</td><td class="ltr">0</td></tr>
+<tr><td class="ltr">0</td><td class="ltr">1</td><td class="ltr">1</td></tr>
+<tr><td class="ltr">1</td><td class="ltr">0</td><td class="ltr">1</td></tr>
+<tr><td class="ltr">1</td><td class="ltr">1</td><td class="ltr">0</td></tr>
+</table>
+<p>الخاصية المهمة: <code>(A ^ B) ^ B = A</code>. أي أن تطبيق XOR بالمفتاح مرتين يعيد الأصل. وأيضاً: <code>نص_مشفر ^ نص_أصلي = مفتاح</code>.</p>
+
+<h2>ثانياً: ما الخلل؟</h2>
+<p>الطريقة: <code>مشفر[i] = أصلي[i] ^ مفتاح[i mod طول_المفتاح]</code>. المفتاح قصير ويتكرر على طول الملف. ثم إن الملف نفسه ليس عشوائياً: اسمه ينتهي بـ <code>.xml</code>، وكل ملف XML يبدأ بالسطر نفسه تقريباً:</p>
+<pre><code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;</code></pre>
+<p>هذه 38 حرفاً نعرفها <b>قبل أن نفك شيئاً</b>. هذا ما يسمى «هجوم النص المعروف» (known-plaintext attack).</p>
+
+<h2>خطوات الحل</h2>
+<ol class="steps">
+<li><b>خمّن بداية النص:</b> هي سطر XML أعلاه.</li>
+<li><b>اعمل XOR</b> بين أول 38 بايت من الملف المشفّر وبين هذا السطر. الناتج هو أول 38 بايت من «تيار المفتاح»:
+<pre><code>stream = bytes(c ^ k for c, k in zip(ct, known))</code></pre></li>
+<li><b>ابحث عن التكرار:</b> المفتاح يتكرر، فسترى أن تيار المفتاح يعيد نفسه بعد عدد ثابت من البايتات. هنا يتكرر بعد <b>9</b> بايتات، ولذلك الـ 38 بايتاً تحتوي المفتاح أربع مرات وزيادة. هذا هو المفتاح.</li>
+<li><b>فك الملف كله:</b> كرر المفتاح على طول الملف وطبّق XOR. يظهر جدول رواتب بصيغة XML، وفي آخره سطر <code>&lt;note&gt;</code> فيه العلم.</li>
+</ol>
+<pre><code>python3 challenges/crypto/table_encryption/solution/solve.py</code></pre>
+
+<div class="box warn"><b class="t">لماذا يعمل الهجوم؟</b>لأن المفتاح (9 بايتات) أقصر بكثير من النص (مئات البايتات). وأي مفتاح يتكرر يُسرّب نفسه عندما نعرف نصاً صغيراً من الأصل.</div>
+<div class="box fix"><b class="t">الإصلاح</b>استخدم تشفيراً معتمداً مثل AES-GCM أو ChaCha20 بمكتبة موثوقة، ولا تخترع تشفيراً بيدك. الشيء الوحيد الآمن في XOR هو «اللوح المرة الواحدة» (one-time pad): مفتاح عشوائي بطول الرسالة نفسها ولا يُستخدم مرتين، وهذا غير عملي في أغلب الحالات.</div>
+
+<div class="nav2"><a href="rev.html"><small>السابق</small>Try Debug Me</a><a href="git.html" style="text-align:left"><small>التالي</small>State of the Git</a></div>
+<footer>مستودع Tuctf. تحديات تدريبية محلية كتبها zeroxjacks، تعمل بلا إنترنت. الأعلام والأكواد من تأليفنا وليست من ملفات المسابقة.</footer>
+</div>
+</body>
+</html>

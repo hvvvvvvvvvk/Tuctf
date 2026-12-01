@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Try Debug Me: شرح الثغرة خطوة بخطوة</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+<div class="top"><span>شرح التحديات المحلية (3 من 8)</span><a href="index.html">الرئيسية</a></div>
+<div class="hero">
+<div class="tags"><span class="tag">Reverse</span><span class="tag g">مبتدئ</span></div>
+<h1>Try Debug Me</h1>
+<p>برنامج يسألك عن العلم ويقول «صحيح» أو «خطأ». لا يعطيك العلم، لكنه يكشف كيف يتحقق منه، ومن طريقة التحقق نستخرج العلم.</p>
+</div>
+<p class="meta" style="color:var(--muted);font-size:.9rem">مجلد التحدي: <code>challenges/rev/try_debug_me</code>. جرّب أن تحلّه بنفسك أولاً، ثم عد لهذه الصفحة.</p>
+
+<h2>الفكرة في جملة</h2>
+<div class="box idea"><b class="t">ببساطة</b>برنامج التحقق يحوّل كل حرف تكتبه بمعادلة ثم يقارنه بقائمة أرقام محفوظة. نحن نملك القائمة والمعادلة، فنسير بالمعادلة <b>إلى الخلف</b> ونحصل على الحروف.</div>
+
+<h2>قراءة الكود</h2>
+<pre><code>T = [0x0e, 0xfe, 0x46, ...]        # 33 رقماً: الإجابات المحفوظة
+
+def check(s):
+    if len(s) != len(T): return False
+    acc = 0x5a
+    for i, ch in enumerate(s):
+        v = ((ord(ch) ^ acc) + i * 3) & 0xff
+        if v != T[i]: return False
+        acc = (acc + ord(ch)) & 0xff
+    return True</code></pre>
+<p>ماذا يحدث لكل حرف؟</p>
+<ol>
+<li>يوجد متغير <code>acc</code> (مُراكِم) يبدأ بـ <code>0x5a</code>.</li>
+<li>الحرف يُجرى عليه <b>XOR</b> مع <code>acc</code>، ثم يُضاف <code>3 × موضعه</code>، ثم <code>&amp; 0xff</code> تبقي النتيجة بايتاً واحداً.</li>
+<li>النتيجة يجب أن تساوي الرقم رقم <code>i</code> من القائمة <code>T</code>.</li>
+<li>بعد ذلك يتغير <code>acc</code> بإضافة الحرف إليه، فيدخل في حساب الحرف التالي.</li>
+</ol>
+<p>أول فائدة: <code>len(T)</code> هو 33، إذن العلم طوله 33 حرفاً.</p>
+
+<h2>كيف نعكس المعادلة</h2>
+<p>المعادلة: <code>T[i] = ((ch ^ acc) + 3i) &amp; 0xff</code>. نعرف <code>T[i]</code> و<code>i</code>، ونعرف <code>acc</code> لأنه يعتمد على الحروف <b>السابقة</b> فقط. نعزل <code>ch</code> بعكس كل عملية بترتيب معاكس:</p>
+<pre><code>ch = ((T[i] - 3*i) &amp; 0xff) ^ acc</code></pre>
+<p>الطرح يعاكس الجمع، وXOR يعاكس نفسه.</p>
+
+<h2>مثال يدوي على أول حرف</h2>
+<ol class="steps">
+<li>الحرف الأول: <code>i = 0</code> و<code>acc = 0x5a</code> و<code>T[0] = 0x0e</code>.</li>
+<li>اطرح <code>3×0 = 0</code> فيبقى <code>0x0e</code>.</li>
+<li><code>0x0e ^ 0x5a = 0x54</code>، وهو الحرف <code>T</code>. العلم يبدأ بـ <code>T</code>، وهذا يطمئنك أن الطريقة صحيحة.</li>
+<li>حدّث المُراكِم: <code>acc = (0x5a + 0x54) &amp; 0xff = 0xae</code>. وكرر للحرف الثاني، وهكذا حتى آخر حرف.</li>
+</ol>
+<p>الحل الآلي يكرر هذه الخطوات في حلقة من 33 دورة (<code>solution/solve.py</code>) ويتحقق في النهاية باستدعاء <code>check</code> نفسها.</p>
+
+<h3>طريقة بديلة: المنقّح (Debugger)</h3>
+<p>اسم التحدي تلميح. أضف السطر <code>print(i, hex(acc))</code> داخل الحلقة، أو شغّل البرنامج بـ <code>python3 -m pdb try_debug_me.py</code> وراقب القيم. في برامج حقيقية بدل الكود النصي ستجد ملفاً ثنائياً، وتستخدم أدوات مثل Ghidra وgdb، لكن الأسلوب واحد: افهم دالة التحقق ثم اعكسها.</p>
+
+<div class="box warn"><b class="t">لماذا لا ينفع التخمين؟</b>الاحتمالات لعلم من 33 حرفاً ضخمة جداً. لكن لأن التحقق يتم <b>حرفاً حرفاً</b> وكل حرف مستقل عن المستقبل، فإن الهندسة العكسية تختصر المشكلة إلى 33 عملية بسيطة.</div>
+<div class="box fix"><b class="t">الدرس الدفاعي</b>إخفاء العلم داخل برنامج يتحقق منه محلياً لا يحميه. من يملك البرنامج يملك المعلومات الكافية. الأسرار الحقيقية لا يجب أن تكون في كود يُسلَّم للمستخدم.</div>
+
+<div class="nav2"><a href="web.html"><small>السابق</small>Aspiring Calculator</a><a href="crypto.html" style="text-align:left"><small>التالي</small>Table Encryption</a></div>
+<footer>مستودع Tuctf. تحديات تدريبية محلية كتبها zeroxjacks، تعمل بلا إنترنت. الأعلام والأكواد من تأليفنا وليست من ملفات المسابقة.</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Secret Agent: شرح الثغرة خطوة بخطوة</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+<div class="top"><span>شرح التحديات المحلية (7 من 8)</span><a href="index.html">الرئيسية</a></div>
+<div class="hero">
+<div class="tags"><span class="tag">Misc / Programming</span><span class="tag g">متوسط</span></div>
+<h1>Secret Agent</h1>
+<p>ملف <code>graph.txt</code> يصف مدناً وطرقاً ومسافات. مطلوب أرخص مسار من <code>Aldora</code> إلى <code>Sablen</code>. لا حاجة لثغرة، المطلوب خوارزمية.</p>
+</div>
+<p class="meta" style="color:var(--muted);font-size:.9rem">مجلد التحدي: <code>challenges/misc/secret_agent</code>. جرّب أن تحلّه بنفسك أولاً، ثم عد لهذه الصفحة.</p>
+
+<h2>الفكرة في جملة</h2>
+<div class="box idea"><b class="t">ببساطة</b>هذه مسألة خرائط: من مدينة البداية إلى النهاية بأقل مسافة، مع طرق باتجاه واحد. الأسلوب المعروف لحلها اسمه <b>خوارزمية ديكسترا (Dijkstra)</b>.</div>
+
+<h2>قراءة الملف</h2>
+<p>كل سطر في <code>graph.txt</code> هكذا: <code>مدينة:وجهات:مسافات</code>. مثلاً السطر:</p>
+<pre><code>A:B,C:2,7</code></pre>
+<p>يعني: من A طريق إلى B مسافته 2، وطريق إلى C مسافته 7. والطرق باتجاه واحد: وجود A إلى B لا يعني وجود B إلى A.</p>
+
+<h2>كيف تعمل ديكسترا (مثال صغير)</h2>
+<p>خريطة: <code>A→B (2)</code>، <code>A→C (7)</code>، <code>B→C (3)</code>، <code>C→D (1)</code>، <code>B→D (9)</code>. أرخص مسار من A إلى D؟</p>
+<ol class="steps">
+<li>ابدأ من A بتكلفة 0. قائمة الانتظار: B بتكلفة 2، وC بتكلفة 7.</li>
+<li>خذ <b>أرخص</b> ما في القائمة: B (2). من B نصل إلى C بتكلفة <code>2+3 = 5</code> (أرخص من 7)، وإلى D بتكلفة <code>2+9 = 11</code>.</li>
+<li>الأرخص الآن C (5). منه نصل D بتكلفة <code>5+1 = 6</code>، وهي أفضل من 11.</li>
+<li>الأرخص D (6) وهي الوجهة. المسار: <code>A,B,C,D</code> وتكلفته 6.</li>
+</ol>
+<p>الفكرة: دائماً اخرج من القائمة المدينة <b>الأرخص حتى الآن</b>، وسجّل أنك زرتها. لا يمكن أن يظهر لاحقاً طريق أرخص إليها لأن كل التكاليف موجبة.</p>
+
+<h2>الحل على التحدي</h2>
+<ol class="steps">
+<li>اقرأ الملف إلى قاموس: لكل مدينة جيرانها ومسافاتهم.</li>
+<li>استخدم <code>heapq</code> في بايثون كقائمة أولوية تعطيك الأرخص دائماً.</li>
+<li>شغّل ديكسترا من <code>Aldora</code> حتى تصل <code>Sablen</code>، واحفظ المسار.</li>
+<li>مرر المسار إلى المتحقق بأسماء المدن مفصولة بفواصل بدون مسافات:
+<pre><code>python3 check.py Aldora,...,Sablen</code></pre>
+إن كان المسار هو الأرخص تماماً يطبع العلم، وإلا يقول إنه ليس الأرخص.</li>
+</ol>
+<pre><code>python3 challenges/misc/secret_agent/solution/solve.py</code></pre>
+
+<div class="box warn"><b class="t">خطأ شائع</b>الاكتفاء بالمسار «الأقل مدناً» أو بالذهاب إلى أقرب جار في كل مرة (خوارزمية طماعة). هذه لا تضمن الأرخص: في المثال أعلاه الطريق المباشر A→C يبدو قريباً لكنه ليس الأرخص.</div>
+<div class="box fix"><b class="t">الدرس</b>عندما ترى مدناً ومسافات أو شبكات أو تكاليف، فكّر في <b>رسم بياني (graph)</b> قبل أي شيء. وفي مسابقات الـ CTF يظهر هذا النمط كثيراً في فئة Programming، حيث يعطيك الخادم البيانات وعليك أن ترد بالحساب الصحيح.</div>
+
+<div class="nav2"><a href="swamp.html"><small>السابق</small>Swamp Layers</a><a href="lock.html" style="text-align:left"><small>التالي</small>Combination Lock</a></div>
+<footer>مستودع Tuctf. تحديات تدريبية محلية كتبها zeroxjacks، تعمل بلا إنترنت. الأعلام والأكواد من تأليفنا وليست من ملفات المسابقة.</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>شرح ثغرات تحديات Tuctf المحلية</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+<div class="top"><span>Tuctf</span><a href="../article/index.html">المقال الرئيسي</a></div>
+<div class="hero">
+<div class="tags"><span class="tag">8 تحديات</span><span class="tag g">يعمل بلا إنترنت</span></div>
+<h1>شرح ثغرات التحديات، خطوة بخطوة</h1>
+<p>لكل تحدٍّ صفحة تشرح: ما الثغرة بكلام بسيط، وأين هي في الكود، وكيف نستغلها بالترتيب، وكيف تُصلَح في الواقع. اقرأ الصفحة بعد أن تحاول الحل.</p>
+</div>
+<div class="box idea"><b class="t">طريقة المذاكرة المقترحة</b>1) شغّل التحدي وجرّب بنفسك. 2) إذا علقت اقرأ قسم «الفكرة في جملة» فقط. 3) ثم الخطوات. 4) ثم قارن مع الحل المرجعي في مجلد <code>solution/</code>.</div>
+<div class="cards">
+<a class="card" href="pwn.html"><small>Pwn · مبتدئ</small><strong>Hidden Value</strong><small>فيضان المخزن: تكتب أكثر مما يتّسع فتدوس على متغير مجاور.</small></a>
+<a class="card" href="web.html"><small>Web · مبتدئ</small><strong>Aspiring Calculator</strong><small>حقن تنفيذ كود: الخادم ينفّذ ما تكتبه، وفلتر الكلمات سهل التجاوز.</small></a>
+<a class="card" href="rev.html"><small>Reverse · مبتدئ</small><strong>Try Debug Me</strong><small>هندسة عكسية: تقرأ منطق التحقق وتعكسه بدل أن تخمّن.</small></a>
+<a class="card" href="crypto.html"><small>Crypto · متوسط</small><strong>Table Encryption</strong><small>تشفير XOR بمفتاح متكرر ينكسر لأننا نعرف بداية النص الأصلي.</small></a>
+<a class="card" href="git.html"><small>Forensics · مبتدئ</small><strong>State of the Git</strong><small>ما يُحذف من Git لا يختفي: التاريخ يحتفظ بكل شيء، وفروع جانبية تخفي الأسرار.</small></a>
+<a class="card" href="swamp.html"><small>Forensics · متوسط</small><strong>Swamp Layers</strong><small>ملف بطبقات: ترويسة ناقصة، ثم نص مخفي بعد نهاية الصورة، ثم تشفير بسيط.</small></a>
+<a class="card" href="agent.html"><small>Misc / Programming · متوسط</small><strong>Secret Agent</strong><small>أرخص مسار في خريطة طرق باتجاه واحد: خوارزمية ديكسترا.</small></a>
+<a class="card" href="lock.html"><small>Misc / Programming · متوسط</small><strong>Combination Lock</strong><small>تسريب معلومات: القفل يخبرك كم عجلة صحيحة، فتحلها واحدة واحدة.</small></a>
+</div>
+<h2>مفاهيم تتكرر في الثمانية</h2>
+<table>
+<tr><th>المفهوم</th><th>أين يظهر</th></tr>
+<tr><td>الثقة في مدخل المستخدم</td><td>Aspiring Calculator، Hidden Value</td></tr>
+<tr><td>الحماية بالمنع (قائمة سوداء) تفشل</td><td>Aspiring Calculator</td></tr>
+<tr><td>المعلومة المعروفة تكسر التشفير</td><td>Table Encryption</td></tr>
+<tr><td>البيانات المحذوفة أو المخفية ما زالت موجودة</td><td>State of the Git، Swamp Layers</td></tr>
+<tr><td>الرد يسرّب أكثر مما يجب</td><td>Combination Lock، Hidden Value (رسالة الخطأ)</td></tr>
+<tr><td>اقرأ الكود وافهم المنطق ثم اعكسه</td><td>Try Debug Me، Secret Agent</td></tr>
+</table>
+<footer>كل الأمثلة تعمل على جهازك فقط. لا تجرّب هذه الأساليب على أنظمة لا تملكها ولا لديك إذن باختبارها.</footer>
+</div>
+</body>
+</html>
